@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#075B55">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'sha256-AnB1KbqHjmedBERGzRACYq+OlTTLF2RuZJ633utP1CA=' 'sha256-9CMAPi71co0h/usXe64JRd4nMq7FFFcAJu3EzE2fP4E='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src 'self'; connect-src 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'sha256-xTXDBmV2c4F2QmgAdg0OlYsp+pM3nni+o0qCvhaurU4=' 'sha256-9CMAPi71co0h/usXe64JRd4nMq7FFFcAJu3EzE2fP4E='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src 'self'; connect-src 'self'; form-action 'none'; upgrade-insecure-requests">
 
 <meta name="description" content="Jolly Sutrula — personalised South India trip planning, itineraries, stays and travel coordination. Plan your journey on WhatsApp or send an enquiry.">
 <title>Jolly Sutrula | South India Travel Planners in Chennai</title>
@@ -1939,7 +1939,7 @@ function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.
 
 const saveContactButton=$("saveContactBtn");
 if(saveContactButton){
- saveContactButton.addEventListener("click",e=>{
+ saveContactButton.addEventListener("click",async e=>{
   e.preventDefault();
   const vcard=[
    "BEGIN:VCARD",
@@ -1951,6 +1951,23 @@ if(saveContactButton){
    "URL:https://www.jollysutrula.com",
    "END:VCARD"
   ].join("\r\n")+"\r\n";
+  const file=new File([vcard],"Jolly-Sutrula.vcf",{type:"text/vcard"});
+  // On supported Android browsers, open the native share sheet with the contact file.
+  if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+   try{
+    await navigator.share({
+     files:[file],
+     title:"Save Jolly Sutrula",
+     text:"Add Jolly Sutrula to your contacts."
+    });
+    return;
+   }catch(error){
+    // A user cancellation is intentional; do not unexpectedly download a file.
+    if(error && error.name==="AbortError") return;
+    console.warn("Contact sharing unavailable; using VCF download fallback.",error);
+   }
+  }
+  // Fallback for browsers that do not support sharing files.
   const blob=new Blob([vcard],{type:"text/vcard;charset=utf-8"});
   const url=URL.createObjectURL(blob);
   const download=document.createElement("a");
