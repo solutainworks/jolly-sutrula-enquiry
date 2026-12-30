@@ -1737,6 +1737,11 @@ function renderReminderList(){
  });
 }
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function reminderInviteSubject(r){
+ const journeyDate=fmtDate(fromKey(r.journey),{month:'short',day:'numeric'});
+ const bookingDate=fmtDate(fromKey(r.open),{month:'short',day:'numeric',year:'numeric'});
+ return `TicketDate Alert: Railway Ticket Booking for ${journeyDate} Journey, ${bookingDate}`;
+}
 function addToGoogleCalendar(r){
  const toUtcStamp=(dateKey,time)=>{
   const [year,month,day]=dateKey.split('-').map(Number);
@@ -1759,9 +1764,9 @@ function addToGoogleCalendar(r){
   String(endDate.getUTCMinutes()).padStart(2,'0')+'00Z';
  const params=new URLSearchParams({
   action:'TEMPLATE',
-  text:'IRCTC booking opens',
+  text:reminderInviteSubject(r),
   dates:`${start}/${end}`,
-  details:`RailDate booking reminder. Journey date: ${r.journey}. ${r.remark||''} Booking opens at ${r.time} IST.`,
+  details:`RailDate booking reminder. Journey date: ${r.journey}. Booking opens at ${r.time} IST. ${r.remark||''}\nOfficial website: https://www.irctc.com`,
   ctz:'Asia/Kolkata'
  });
  window.open('https://calendar.google.com/calendar/render?'+params.toString(),'_blank','noopener');
@@ -1821,8 +1826,8 @@ function downloadICS(r){
   `DTEND:${end}`,
   'STATUS:CONFIRMED',
   'SEQUENCE:0',
-  'SUMMARY:IRCTC booking opens',
-  `DESCRIPTION:${esc(`Journey date: ${r.journey}. ${r.remark||''} Booking opens at ${r.time} IST.`)}`,
+  `SUMMARY:${esc(reminderInviteSubject(r))}`,
+  `DESCRIPTION:${esc(`Journey date: ${r.journey}. Booking opens at ${r.time} IST. ${r.remark||''} Official website: https://www.irctc.com`)}`,
   'BEGIN:VALARM',
   `TRIGGER:-PT${alarm}M`,
   'ACTION:DISPLAY',
