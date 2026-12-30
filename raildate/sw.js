@@ -1,4 +1,4 @@
-const CACHE_NAME = "raildate-app-shell-v1";
+const CACHE_NAME = "raildate-app-shell-v3";
 const APP_ROOT = new URL("./", self.registration.scope).href;
 const MANIFEST_URL = new URL("manifest.webmanifest", APP_ROOT).href;
 const ICONS_PATH = new URL("icons/", APP_ROOT).pathname;
